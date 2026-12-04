@@ -47,6 +47,18 @@ const pilotArticle = readFileSync('dist/blog/senior-wizard-of-oz/index.html','ut
 assert.match(pilotArticle,/Ser Senior no significa ser el mago de Oz/);
 assert.ok(pilotArticle.includes('/images/blog/senior-wizard-of-oz.webp'));
 const pilotFeed = readFileSync('dist/rss.xml','utf8');
-assert.equal((pilotFeed.match(/<item>/g)||[]).length,4);
+assert.equal((pilotFeed.match(/<item>/g)||[]).length,5);
 assert.equal((pilotFeed.match(/<link>https:\/\/arsenioxemo\.github\.io\/blog\/senior-wizard-of-oz\/<\/link>/g)||[]).length,1);
 console.log('ART-004 RSS pilot checks passed');
+
+const erpArticle = readFileSync('dist/blog/el-pedido-que-nadie-recibio/index.html','utf8');
+const erpLog = readFileSync('dist/recursos/el-pedido-que-nadie-recibio.log','utf8').trimEnd().split('\n');
+assert.equal(erpLog.length,45);
+assert.ok(erpLog.every((line,i)=>line.startsWith(String(i+1).padStart(2,'0')+' ')));
+assert.match(erpArticle, /El pedido que nadie recibió/);
+assert.match(erpArticle, /<details>\s*<summary>Ver la solución/);
+assert.ok(erpArticle.includes('/recursos/el-pedido-que-nadie-recibio.log'));
+assert.ok(erpArticle.includes('/images/blog/el-pedido-que-nadie-recibio.webp'));
+assert.ok(existsSync('dist/images/blog/el-pedido-que-nadie-recibio.webp'));
+assert.equal((pilotFeed.match(/<link>https:\/\/arsenioxemo\.github\.io\/blog\/el-pedido-que-nadie-recibio\/<\/link>/g)||[]).length,1);
+console.log('ERP challenge checks passed');

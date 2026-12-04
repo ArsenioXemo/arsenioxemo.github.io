@@ -1,0 +1,45 @@
+01 11:30:00.001 | INFO | gateway | POST /api/v2/orders trace=T8801 req=R501
+02 11:30:00.008 | INFO | auth | trace=T8801 token_valid=true
+03 11:30:00.015 | INFO | orders | trace=T8801 customer=CL208
+04 11:30:00.021 | INFO | orders | trace=T8801 order=ORD9001 items=3
+05 11:30:00.030 | INFO | pricing | trace=T8801 total=8450.00 MXN
+06 11:30:00.042 | INFO | inventory | trace=T8801 available=true
+07 11:30:00.051 | WARN | cache | namespace=product_catalog hit_ratio=61%
+08 11:30:00.064 | INFO | payment | trace=T8801 payment=P7001 status=CAPTURED
+09 11:30:00.079 | INFO | database | trace=T8801 transaction=TX901 BEGIN
+10 11:30:00.085 | INFO | database | trace=T8801 order=ORD9001 status=CONFIRMED
+11 11:30:00.090 | INFO | database | trace=T8801 transaction=TX901 COMMIT
+12 11:30:00.095 | INFO | orders | trace=T8801 event=EV301 type=ORDER_CONFIRMED
+13 11:30:00.100 | INFO | broker | trace=T8801 event=EV301 topic=orders.confirmed ACK
+14 11:30:00.105 | INFO | gateway | trace=T8801 req=R501 response=201
+15 11:30:00.110 | INFO | notification | trace=T8801 event=EV301 received
+16 11:30:00.115 | INFO | erp-adapter | trace=T8801 event=EV301 received
+17 11:30:00.120 | INFO | notification | trace=T8801 email=CONFIRMATION sent
+18 11:30:00.125 | INFO | erp-adapter | trace=T8801 order=ORD9001 attempt=1
+19 11:30:00.130 | INFO | erp-adapter | trace=T8801 POST /erp/sales-orders
+20 11:30:00.135 | INFO | erp | trace=T8801 external_ref=ORD9001 processing
+21 11:30:00.210 | INFO | health | warehouse-service status=UP
+22 11:30:00.310 | WARN | metrics | erp-adapter cpu=78% threshold=75%
+23 11:30:00.480 | INFO | erp | trace=T8801 sales_order=SO4401 persisted
+24 11:30:00.485 | INFO | erp | trace=T8801 response_status=201
+25 11:30:02.131 | WARN | erp-adapter | trace=T8801 attempt=1 read_timeout
+26 11:30:02.135 | INFO | erp-adapter | trace=T8801 event=EV301 retry_scheduled
+27 11:30:03.001 | INFO | erp-adapter | trace=T8801 order=ORD9001 attempt=2
+28 11:30:03.006 | INFO | erp-adapter | trace=T8801 POST /erp/sales-orders
+29 11:30:03.040 | WARN | erp | trace=T8801 external_ref=ORD9001 already_exists
+30 11:30:03.045 | INFO | erp | trace=T8801 response_status=409
+31 11:30:03.050 | ERROR | erp-adapter | trace=T8801 status=409 classification=PERMANENT
+32 11:30:03.055 | INFO | broker | trace=T8801 event=EV301 consumer=erp-adapter ACK
+33 11:30:03.060 | INFO | broker | trace=T8801 event=EV301 destination=orders.dlq
+34 11:30:03.070 | INFO | erp-adapter | trace=T8801 workflow=TERMINATED
+35 11:30:04.001 | INFO | cache | namespace=product_catalog hit_ratio=89%
+36 11:30:05.001 | INFO | health | erp-adapter status=UP
+37 11:30:10.001 | INFO | reconcile | trace=T8801 order=ORD9001 portal=CONFIRMED
+38 11:30:10.005 | INFO | reconcile | trace=T8801 payment=P7001 status=CAPTURED
+39 11:30:10.010 | INFO | reconcile | trace=T8801 erp_order=SO4401 status=CREATED
+40 11:30:10.015 | INFO | reconcile | trace=T8801 warehouse_dispatch=NOT_FOUND
+41 11:30:10.020 | WARN | reconcile | trace=T8801 state_mismatch=true
+42 11:30:10.025 | INFO | reconcile | trace=T8801 incident=INC301 created
+43 11:30:10.030 | INFO | audit | trace=T8801 incident=INC301 evidence_saved
+44 11:30:10.035 | INFO | operations | incident=INC301 status=PENDING_REVIEW
+45 11:30:10.040 | INFO | reconcile | trace=T8801 automatic_correction=false
