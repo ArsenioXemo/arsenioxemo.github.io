@@ -13,7 +13,7 @@
     "@astrojs/rss": "^4.0.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.51.0",
+    "@playwright/test": "^1.65.2",
     "@lhci/cli": "0.16.1"
   }
 }
