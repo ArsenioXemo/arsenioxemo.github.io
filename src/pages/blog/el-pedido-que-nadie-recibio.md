@@ -6,20 +6,40 @@ pubDate: "2026-12-03"
 description: "Un reto de debugging: sigue 45 líneas de log para investigar un pedido confirmado que nunca llegó al almacén."
 tags: ["Debugging", "Arquitectura", "Integración"]
 cover: "/images/blog/el-pedido-que-nadie-recibio.webp"
+linkedinPost: "https://www.linkedin.com/feed/update/urn:li:share:7534459167798038528"
+challengeMode: true
 coverAlt: "Un investigador con capucha estudia un mapa de despacho junto a un dado de veinte caras."
 ---
 
 Cuando probé este caso, defendí una hipótesis que una línea del log ya ponía en duda. Te propongo que lo intentes sin mirar la solución: anota qué sabes, qué estás suponiendo y cómo comprobarías lo que te falta.
 
+> Actualizado el 28 de diciembre de 2026. Se mantienen las 45 líneas originales, el caso y sus niveles; ampliamos la metodología, el laboratorio y las referencias.
+
 ## El caso
 
 Una empresa de distribución integra su tienda en línea con un ERP y un sistema de almacén. A las 11:30, Operaciones reporta que un cliente recibió la confirmación de compra, pero el almacén no encuentra ninguna instrucción de despacho. El cliente hizo una sola compra. Comercial pide investigar antes de autorizar una corrección.
 
-Todos los datos del ejercicio son ficticios.
+Todos los datos del ejercicio son ficticios. No corresponden a un cliente, ERP ni incidente real.
+
+Imagina la llamada: Comercial quiere una explicación, Finanzas tiene una captura de pago y Operaciones no puede surtir el pedido. Cada área observa su propia versión del estado. La presión por corregir rápido puede terminar convirtiendo una incidencia de integración en un doble cargo, un despacho duplicado o una devolución improcedente.
+
+Tu trabajo no es encontrar la primera línea roja: es construir una explicación que resista la evidencia y permita decidir qué hacer sin causar una segunda incidencia.
+
+## Cómo jugar: sin IA, por el gusto de investigar
+
+Reserva 30 minutos. Primero lee el caso y los anexos; después resuelve cada nivel y asigna a cada afirmación una etiqueta: **hecho**, **hipótesis** o **dato pendiente**. No consultes la solución ni el material de estudio hasta haber formulado tus propias respuestas.
+
+<div id="erp-challenge-rules" class="challenge-panel">
+<p><strong>Modo reto · activado al abrir la página</strong></p>
+<p>Si intentas copiar el log desde este bloque, el navegador sustituirá la selección por un aviso del reto. No altera las líneas, no bloquea la selección ni otros textos. En el modo de estudio podrás copiar y descargar el original.</p>
+<p>Es una barrera voluntaria, no una protección de seguridad: el caso es público, una captura o una herramienta externa podrían leerlo. No se detecta ni registra el uso de IA.</p>
+<p id="erp-copy-status" role="status" aria-live="polite"></p>
+<noscript><p>JavaScript está desactivado; el aviso de copia no está disponible. Puedes realizar el reto igualmente.</p></noscript>
+</div>
 
 ## Evidencia: log completo
 
-[Descargar el log en texto plano](/recursos/el-pedido-que-nadie-recibio.log)
+<div id="erp-challenge-log" role="region" aria-label="Log del reto, 45 líneas">
 
 ```text
 01 11:30:00.001 | INFO | gateway | POST /api/v2/orders trace=T8801 req=R501
@@ -68,6 +88,8 @@ Todos los datos del ejercicio son ficticios.
 44 11:30:10.035 | INFO | operations | incident=INC301 status=PENDING_REVIEW
 45 11:30:10.040 | INFO | reconcile | trace=T8801 automatic_correction=false
 ```
+
+</div>
 
 ## Ejercicio
 
@@ -167,6 +189,19 @@ No hay trazas de red entre ERP y adaptador, ni métricas detalladas de latencia 
 
 Este extracto no representa necesariamente todas las pruebas ejecutadas.
 
+## Tu hoja de investigación
+
+Antes de abrir la solución, escribe una breve nota de incidente. No necesitas un formato corporativo: una tabla como esta basta.
+
+| Afirmación | Línea o anexo que la sustenta | Certeza | Qué falta verificar |
+| --- | --- | --- | --- |
+| Estado observado del pedido | … | Hecho / hipótesis | … |
+| Primer fallo de la operación | … | Hecho / hipótesis | … |
+| Posible causa del timeout | … | Hipótesis | … |
+| Acción propuesta | … | Decisión pendiente | … |
+
+Termina con tres elementos: una acción de contención reversible, una condición para autorizar la recuperación y un criterio verificable de éxito.
+
 ## Cómo evaluar tu análisis
 
 | Nivel | Puntos | Criterios |
@@ -177,6 +212,14 @@ Este extracto no representa necesariamente todas las pruebas ejecutadas.
 | Bonus Arquitectura | +10 | Gobierno y toma de decisiones |
 
 Una hipótesis alternativa cuenta si está sustentada. Reconocer qué no puedes demostrar también cuenta.
+
+## Modo estudio: desbloquea el log y contrasta
+
+<details id="erp-study">
+<summary>He terminado mi intento: abrir el material de estudio</summary>
+<p>Utiliza este modo para tomar notas, repetir las pruebas o apoyar una necesidad de accesibilidad. Al abrirlo, la copia del log vuelve a funcionar normalmente; al cerrarlo, regresa el modo reto.</p>
+<p><a href="/recursos/el-pedido-que-nadie-recibio.log" download>Descargar el log original en texto plano (45 líneas)</a></p>
+</details>
 
 ## Solución razonada
 
@@ -206,3 +249,84 @@ Una hipótesis alternativa cuenta si está sustentada. Reconocer qué no puedes 
 Continuar y cancelar son decisiones distintas. Para continuar, Operaciones valida y autoriza la recuperación del despacho. Para cancelar, Comercial valida la cancelación, Operaciones bloquea el despacho y Finanzas tramita la devolución por su proceso independiente. No reejecutes un evento ni devuelvas dinero solo porque existe una entrada en la DLQ.
 
 </details>
+
+
+## Fundamentos e historia: por qué este error sigue ocurriendo
+
+El problema es anterior a los microservicios. Las aplicaciones que coordinan trabajo a través de una red siempre deben distinguir el resultado de una operación del resultado de comunicarlo. Desde la primera especificación de HTTP/1.1 de 1997 hasta la consolidación de su semántica en el RFC 9110 (2022), existe una distinción entre los efectos de los métodos y los códigos de respuesta. Que una conexión no entregue una respuesta no implica que el servidor nunca haya ejecutado la operación.
+
+En este escenario, el portal conserva una transacción local, pero el pedido también atraviesa una frontera asíncrona, otro sistema transaccional y un consumidor independiente. Cada paso puede completarse sin que el siguiente lo sepa. El reto reproduce ese problema sin depender de un proveedor concreto.
+
+### 1. HTTP no es un protocolo de conciliación
+
+El estándar define 201 como creación exitosa de recursos y 409 como conflicto con el estado actual del recurso. El significado particular de una referencia duplicada viene del contrato ficticio del anexo B, no del estándar. La línea 24 expresa el estado registrado por el servidor; la 25 expresa lo que observó el cliente del ERP. Pueden coexistir.
+
+El RFC 9110, sección 9.2.2, explica por qué no debemos reintentar indiscriminadamente métodos no idempotentes. Una llamada POST puede diseñarse para ser idempotente, pero no lo es automáticamente por llevar una referencia. La unicidad evita una segunda creación; verificar el contenido y el propósito del pedido evita aceptar como equivalente una solicitud distinta.
+
+- [RFC 2068 (1997), HTTP/1.1](https://www.rfc-editor.org/rfc/rfc2068)
+- [RFC 9110, §9.2.2, métodos idempotentes](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)
+- [RFC 9110, §15.3.2, 201 Created](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.2) y [§15.5.10, 409 Conflict](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.10).
+- [AWS Builders’ Library: estrategias de reintento con APIs idempotentes](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
+
+### 2. Correlación no equivale a causalidad
+
+El identificador T8801 nos permite relacionar registros dispersos. No demuestra por sí solo el orden causal si los relojes están desalineados, ni identifica una llamada concreta cuando existen varios intentos. Para investigar la latencia necesitamos distinguir el identificador de la traza, el del tramo (span), su relación padre-hijo y el número del intento.
+
+El estándar W3C Trace Context formaliza un mecanismo interoperable para transportar ese contexto. OpenTelemetry lo utiliza para relacionar señales generadas por distintos servicios. En el caso ficticio T8801 es una etiqueta simplificada, no un identificador W3C válido.
+
+- [W3C Trace Context, Recomendación de 2021](https://www.w3.org/TR/trace-context/).
+- [OpenTelemetry: propagación de contexto](https://opentelemetry.io/docs/concepts/context-propagation/).
+- [Google SRE: metodología para investigar fallos](https://sre.google/sre-book/effective-troubleshooting/).
+
+### 3. El problema de coordinar dos escrituras
+
+Si el adaptador registra que validó el pedido y después intenta publicar a otro sistema, puede fallar entre ambas operaciones. Una **bandeja de salida transaccional (transactional outbox)** registra el cambio local y el evento pendiente en una misma transacción. Un proceso posterior entrega el mensaje; el consumidor deduplica la operación de negocio.
+
+Este patrón no hace atómica la llamada al ERP con la transacción local del adaptador. Por eso la recuperación tras un timeout sigue necesitando una consulta y la comparación del pedido. Tampoco asegura que un broker entregue exactamente una vez: el efecto del despacho debe ser idempotente por separado.
+
+Una DLQ permite aislar fallos y conservar evidencia. Su existencia no certifica que el mensaje no haya provocado efectos. Y una *saga* coordina pasos y compensaciones de negocio, no equivale a ejecutar un rollback global de todas las bases de datos.
+
+- [AWS: patrón transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html).
+- [Amazon SQS: colas de mensajes fallidos](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html) (ejemplo de proveedor; el broker ficticio no se identifica como SQS).
+- [Microsoft Azure Architecture Center: patrón Saga](https://learn.microsoft.com/es-es/azure/architecture/patterns/saga).
+
+## Laboratorio: reproduce antes de corregir
+
+Para practicar, utiliza un ERP simulado, una base de datos desechable y un consumidor de almacén ficticio. No necesitas credenciales, acceso a producción ni una suscripción. Configura cada caso de forma determinista: el simulador decide si persiste, si devuelve la respuesta y cuándo falla.
+
+| Escenario aislado | Resultado esperado |
+| --- | --- |
+| 201 recibido y registro validado | 1 pedido ERP y 1 solicitud de despacho lógica |
+| Timeout antes de persistir | Consulta sin registro; reintento solo según contrato y límite |
+| Timeout después de persistir | Consulta confirma datos; sin crear otro pedido |
+| 409 con pedido de datos equivalentes | Recuperación controlada después de verificar el registro |
+| 409 con datos diferentes | Revisión manual; no publicar un despacho |
+| Caída después de guardar la intención de publicar | Recuperación de publicación pendiente, sin doble efecto |
+| Mensaje repetido o caída justo después de despachar | Consumidor deduplica; 1 efecto de despacho |
+| Consulta ERP indisponible o resultado ambiguo | Estado pendiente, sin devolución ni despacho automático |
+
+La lógica candidata, en pseudocódigo, podría verse así (no es un parche listo para producción):
+
+```text
+procesar(evento):
+    clave = evento.order_id
+    intentar crear pedido con referencia estable
+    si resultado incierto o conflicto de referencia:
+        consultar pedido ERP por clave
+        si no existe o no se puede verificar:
+            aplicar política de recuperación acotada o revisar
+            terminar sin publicar
+    si registro no coincide con la solicitud:
+        enviar a revisión y terminar
+    guardar estado validado e intención de despacho
+        en una transacción local (outbox, clave única)
+    entregar evento pendiente; consumidor deduplica
+```
+
+Una prueba de aceptación no termina al comprobar un código HTTP. Debe verificar los invariantes del negocio: un solo pedido válido por referencia, un solo efecto de despacho autorizado, ningún cargo o devolución adicional y la trazabilidad de las decisiones. Mide también las incidencias pendientes, la edad de los mensajes y el tiempo de recuperación. Los umbrales deben acordarse con Operaciones, no inventarse para este ejercicio.
+
+## Reflexión final
+
+No pretendo que dejemos de utilizar herramientas de IA. Pretendo que, cuando una herramienta sugiera aumentar los timeouts, repetir mensajes o tratar todo 409 como éxito, seamos capaces de decirle por qué esa recomendación no está demostrada y cómo la probaríamos.
+
+En un proyecto real, la mejor respuesta puede ser reconocer que todavía no sabemos. La capacidad de construir una prueba que contradiga nuestra propia hipótesis es una habilidad de ingeniería. Y esa es la que quiero que practiquemos los jueves de reto.

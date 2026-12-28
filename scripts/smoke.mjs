@@ -81,3 +81,10 @@ for (const [slug, share] of Object.entries(recovered)) {
  assert.equal(cover.toString('ascii',8,12),'WEBP');
 }
 console.log('Editorial recovery checks passed');
+assert.ok(erpArticle.includes('id="erp-challenge-log"'));
+assert.ok(erpArticle.includes('id="erp-study"'));
+assert.ok(erpArticle.includes('src="/erp-challenge.js"'));
+assert.ok(existsSync('dist/erp-challenge.js'));
+for (const slug of allBlogSlugs.filter(s=>s!=='el-pedido-que-nadie-recibio')) {
+ assert.ok(!readFileSync('dist/blog/'+slug+'/index.html','utf8').includes('src="/erp-challenge.js"'));
+}
