@@ -47,7 +47,13 @@ const pilotArticle = readFileSync('dist/blog/senior-wizard-of-oz/index.html','ut
 assert.match(pilotArticle,/Ser Senior no significa ser el mago de Oz/);
 assert.ok(pilotArticle.includes('/images/blog/senior-wizard-of-oz.webp'));
 const pilotFeed = readFileSync('dist/rss.xml','utf8');
-assert.equal((pilotFeed.match(/<item>/g)||[]).length,5);
+const allBlogSlugs = ['kiss-architecture','responsible-automation','understand-your-code','senior-wizard-of-oz','el-pedido-que-nadie-recibio','numero-51','numero-51-con-ia','quitate-lo-hago-yo','quien-recibe-la-alerta'];
+assert.equal((pilotFeed.match(/<item>/g)||[]).length,allBlogSlugs.length);
+for (const slug of allBlogSlugs) {
+ const link = '<link>https://arsenioxemo.github.io/blog/'+slug+'/</link>';
+ assert.equal(pilotFeed.split(link).length-1,1,'Unique RSS entry: '+slug);
+ assert.ok(existsSync('dist/blog/'+slug+'/index.html'));
+}
 assert.equal((pilotFeed.match(/<link>https:\/\/arsenioxemo\.github\.io\/blog\/senior-wizard-of-oz\/<\/link>/g)||[]).length,1);
 console.log('ART-004 RSS pilot checks passed');
 
@@ -62,3 +68,16 @@ assert.ok(erpArticle.includes('/images/blog/el-pedido-que-nadie-recibio.webp'));
 assert.ok(existsSync('dist/images/blog/el-pedido-que-nadie-recibio.webp'));
 assert.equal((pilotFeed.match(/<link>https:\/\/arsenioxemo\.github\.io\/blog\/el-pedido-que-nadie-recibio\/<\/link>/g)||[]).length,1);
 console.log('ERP challenge checks passed');
+
+const recovered = {'numero-51':'7537306178536497152','numero-51-con-ia':'7538258033941032961','quitate-lo-hago-yo':'7539028653662171136','quien-recibe-la-alerta':'7543331826384306176'};
+const listing=readFileSync('dist/blog/index.html','utf8');
+for (const [slug, share] of Object.entries(recovered)) {
+ const article = readFileSync('dist/blog/'+slug+'/index.html','utf8');
+ assert.ok(listing.includes('/blog/'+slug));
+ assert.ok(article.includes('https://www.linkedin.com/feed/update/urn:li:share:'+share));
+ assert.ok(article.includes('/images/blog/'+slug+'.webp'));
+ const cover = readFileSync('dist/images/blog/'+slug+'.webp');
+ assert.ok(cover.length <= 150000);
+ assert.equal(cover.toString('ascii',8,12),'WEBP');
+}
+console.log('Editorial recovery checks passed');

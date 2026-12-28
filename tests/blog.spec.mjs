@@ -35,3 +35,25 @@ test('blog listing and RSS',async({page,request})=>{
  const xml=await response.text();
  for(const slug of slugs) expect(xml).toContain('/blog/'+slug);
 });
+
+const recoveredArticles = [
+ ['numero-51','7537306178536497152'],
+ ['numero-51-con-ia','7538258033941032961'],
+ ['quitate-lo-hago-yo','7539028653662171136'],
+ ['quien-recibe-la-alerta','7543331826384306176'],
+];
+for (const [slug, share] of recoveredArticles) {
+ test('recovered article '+slug, async({page,request})=>{
+  const result=await page.goto('/blog/'+slug+'/');
+  expect(result.status()).toBe(200);
+  await expect(page.locator('article h1')).toBeVisible();
+  await expect(page.locator('article figure img')).toHaveAttribute('alt',/\S/);
+  await expect.poll(()=>page.locator('article figure img').evaluate(i=>i.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole('link',{name:'Ver publicación en LinkedIn'})).toHaveAttribute('href','https://www.linkedin.com/feed/update/urn:li:share:'+share);
+  await expect(page.getByRole('navigation',{name:'Índice del artículo'})).toBeVisible();
+  await page.setViewportSize({width:320,height:720});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+  const rss=await request.get('/rss.xml');
+  expect((await rss.text()).split('<link>https://arsenioxemo.github.io/blog/'+slug+'/</link>').length-1).toBe(1);
+ });
+}
