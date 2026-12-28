@@ -10,7 +10,7 @@ const linkedinProfile='https://www.linkedin.com/in/arsenio-p%C3%A9rez-l%C3%B3pez
 let linkedinPost='';
 try {
  const candidate=new URL(f.linkedinPost || '');
- if(candidate.origin==='https://www.linkedin.com' && /^\/(posts\/[^/]+|feed\/update\/urn:li:(activity|ugcPost):\d+)\/?$/.test(candidate.pathname)) linkedinPost=candidate.origin+candidate.pathname;
+ if(candidate.origin==='https://www.linkedin.com' && /^\/(posts\/[^/]+|feed\/update\/urn:li:(activity|ugcPost|share):\d+)\/?$/.test(candidate.pathname)) linkedinPost=candidate.origin+candidate.pathname;
 } catch {}
 const url=new URL(Astro.url.pathname,Astro.site).href;
 ---
