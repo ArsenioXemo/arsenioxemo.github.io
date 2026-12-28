@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.0",
-    "astro": "7.4.13"
+    "astro": "7.5.3"
   },
   "devDependencies": {
     "@lhci/cli": "0.16.1",
